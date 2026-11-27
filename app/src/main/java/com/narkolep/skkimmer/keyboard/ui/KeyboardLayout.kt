@@ -115,8 +115,6 @@ fun KeyboardLayout(
         /* 候補一覧画面 */
         if (uiState.keyboardType == KeyboardType.CANDIDATE) {
             CandidateScreen(
-                backgroundColor = colors.keyBackground,
-                textColor = colors.keyText,
                 candidates = uiState.candidates,
                 keyHeight = keyboardHeight,
                 onCandidateClick = { index ->
@@ -152,8 +150,6 @@ fun KeyboardLayout(
                     }
                 } else if (uiState.candidates.isNotEmpty()) {
                     CandidateBar(
-                        selectedBackgroundColor = colors.keyBackground,
-                        selectedTextColor = colors.keyText,
                         candidates = uiState.candidates,
                         selectedIndex = uiState.selectedIndex,
                         keyHeight = keyboardHeight,
@@ -192,10 +188,9 @@ fun KeyboardLayout(
                                 FlickKey(
                                     modifier = Modifier.weight(1f),
                                     config = config,
-                                    keyColor =
-                                        if (config.label.isNumber()) colors.keyBackground
-                                        else Color.Transparent,
+                                    keyColor = colors.keyBackground,
                                     textColor = colors.keyText,
+                                    borderColor = colors.border,
                                     isNumberKeyboard = config.label.isNumber(),
                                     onInput = { text ->
                                         onKeyClick(text)
@@ -251,6 +246,7 @@ fun KeyboardLayout(
                                     modifier = Modifier.weight(1f),
                                     keyColor = keyColor,
                                     textColor = if (keyColor == colors.specialKeyBackground) colors.specialKeyText else colors.keyText,
+                                    borderColor = if (config.action == KeyboardAction.Dakuten) colors.border else Color.Transparent,
                                     iconResId = actionIcon,
                                     keyboardHeight = keyboardHeight,
                                     cornerShape = if (config.action == KeyboardAction.Enter) (keyboardHeight*0.5).dp else 8.dp,
@@ -272,12 +268,9 @@ fun KeyboardLayout(
                                     modifier = Modifier.weight(1f),
                                     config = config,
                                     displayText = displayText,
-                                    keyColor =
-                                        when (config.label) {
-                                            "Q" -> Color.Transparent
-                                            else -> colors.keyBackground
-                                        },
+                                    keyColor = if (config.label == "Q") Color.Transparent else colors.keyBackground,
                                     textColor = colors.keyText,
+                                    borderColor = if (config.label == "Q") Color.Transparent else colors.border,
                                     iconResId = config.iconResId,
                                     onInput = { text ->
                                         onKeyClick(text)
@@ -338,12 +331,19 @@ fun KeyboardLayout(
                                 else -> Color.Transparent
                             }
 
+                            val textColor = if (keyColor == colors.specialKeyBackground) {
+                                colors.specialKeyText
+                            } else if (config.action == KeyboardAction.Space) {
+                                colors.keyText.copy(alpha = 0.6f)
+                            } else colors.keyText
+
                             SkkKey(
                                 mainText = mainText,
                                 modifier = Modifier.weight(config.weight),
                                 iconResId = iconResId,
                                 keyColor = keyColor,
-                                textColor = if (keyColor == colors.specialKeyBackground) colors.specialKeyText else colors.keyText,
+                                textColor = textColor,
+                                borderColor = if (config.action == KeyboardAction.Space) colors.border else Color.Transparent,
                                 keyboardHeight = keyboardHeight,
                                 cornerShape = if (config.action == KeyboardAction.Enter) (keyboardHeight*0.5).dp else 8.dp,
                                 keyRepeat = config.keyRepeat,
@@ -358,6 +358,7 @@ fun KeyboardLayout(
                                 keyColor = colors.keyBackground,
                                 textColor = colors.keyText,
                                 flickColor = colors.flickKeyBackground.copy(alpha = 1.0f),
+                                borderColor = colors.border,
                                 keyboardHeight = keyboardHeight,
                                 spaceLeftRight = config.padding,
                                 weight = config.weight,

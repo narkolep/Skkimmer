@@ -32,24 +32,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.narkolep.skkimmer.keyboard.ui.theme.HSVColor
 
-val defaultHsvPresets = listOf(
-    HSVColor(210f, 0.4f, 0.6f),
-    HSVColor(220f, 0.2f, 0.5f),
-    HSVColor(280f, 0.3f, 0.6f),
-    HSVColor(0f, 0f, 1f),
-    HSVColor(0f, 0f, 0f),
-    HSVColor(0f, 0.8f, 0.9f),
-    HSVColor(30f, 0.8f, 1f),
-    HSVColor(60f, 0.8f, 1f),
-    HSVColor(120f, 0.8f, 0.7f),
-    HSVColor(200f, 0.8f, 0.9f)
-)
 
 @Composable
 fun ColorPickerDialog(
     currentHsv: HSVColor,
     defaultHsv: HSVColor = HSVColor.Default,
-    presets: List<HSVColor> = defaultHsvPresets,
     onDismiss: () -> Unit,
     onSelect: (HSVColor) -> Unit
 ) {
@@ -95,12 +82,6 @@ fun ColorPickerDialog(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Header
-                Text(
-                    text = "Select color",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
                 // Saturation / Value
                 SaturationValuePicker(
                     hue = selectedHsv.hue,
@@ -157,25 +138,6 @@ fun ColorPickerDialog(
                     )
                 }
 
-                // Presets
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "Presets",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    ColorPresets(
-                        presets = presets,
-                        selectedColor = selectedHsv,
-                        onColorSelected = { hsv ->
-                            selectedHsv = hsv
-                            hexText = hsv.toColor().toHex()
-                        }
-                    )
-                }
-
                 // Preview
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -212,7 +174,7 @@ fun ColorPickerDialog(
                             hexText = defaultHsv.toColor().toHex()
                         }
                     ) {
-                        Text("Reset to default")
+                        Text("Reset")
                     }
 
                     Spacer(Modifier.weight(1f))

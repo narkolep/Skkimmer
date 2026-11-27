@@ -1,6 +1,7 @@
 package com.narkolep.skkimmer.keyboard.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,17 +31,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.composables.icons.lucide.R
 import com.narkolep.skkimmer.data.Candidate
+import com.narkolep.skkimmer.keyboard.ui.theme.LocalKeyboardColors
 
 @Composable
 fun CandidateBar(
-    selectedBackgroundColor: Color,
-    selectedTextColor: Color,
     candidates: List<Candidate>,
     selectedIndex: Int? = null,
     keyHeight: Float,
     onCandidateClick: (Int) -> Unit,
     onToggleClick: () -> Unit,
 ) {
+    val colors = LocalKeyboardColors.current
     // スクロール状態を管理するStateを作成
     val listState = rememberLazyListState()
 
@@ -65,7 +66,7 @@ fun CandidateBar(
             itemsIndexed(candidates) { index, candidate ->
                 val isSelected = index == selectedIndex
                 val textColor =
-                    if (isSelected) selectedTextColor else selectedTextColor.copy(alpha = 0.6f)
+                    if (isSelected) colors.keyText else colors.keyText.copy(alpha = 0.6f)
 
                 val annotatedText = buildAnnotatedString {
 
@@ -93,7 +94,12 @@ fun CandidateBar(
                     modifier = Modifier
                         .fillMaxHeight()
                         .background(
-                            color = if (isSelected) selectedBackgroundColor else Color.Transparent,
+                            color = if (isSelected) colors.keyBackground else Color.Transparent,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = if (isSelected) colors.border else Color.Transparent,
                             shape = RoundedCornerShape(8.dp)
                         )
                         .clickable { onCandidateClick(index) }
@@ -105,7 +111,7 @@ fun CandidateBar(
 
         VerticalDivider(
             modifier = Modifier.padding(vertical = (keyHeight * 0.2).dp),
-            color = selectedTextColor.copy(alpha = 0.4f),
+            color = colors.keyText.copy(alpha = 0.4f),
         )
 
         IconButton(
@@ -115,7 +121,7 @@ fun CandidateBar(
             Icon(
                 painter = painterResource(id = R.drawable.lucide_ic_chevron_down),
                 contentDescription = "Toggle candidate screen",
-                tint = selectedTextColor,
+                tint = colors.keyText,
                 modifier = Modifier.size((keyHeight * 0.3f).dp)
             )
         }

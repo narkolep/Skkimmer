@@ -50,6 +50,7 @@ fun SkkKey(
     keyColor: Color,
     textColor: Color,
     flickColor: Color = Color.Transparent,
+    borderColor: Color = Color.Transparent,
 
     keyboardHeight: Float,
     spaceLeftRight: KeySpacerPosition = KeySpacerPosition.NONE,
@@ -164,6 +165,7 @@ fun SkkKey(
                         color = if (isPressed) keyColor.copy(alpha = 0.6f) else keyColor,
                         shape = RoundedCornerShape(cornerShape)
                     )
+                    .border(1.dp, borderColor, RoundedCornerShape(cornerShape))
             ) {
                 if (iconResId != null) {
                     Icon(
@@ -202,16 +204,16 @@ fun SkkKey(
                                 x = 0,
                                 y = (keyboardHeight * -1f).dp.roundToPx()
                             )
-                        }
+                        },
                     ) {
                         Box(
+                            contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .size(width = 50.dp, height = keyboardHeight.dp)
                                 .shadow(4.dp, RoundedCornerShape(10.dp))
                                 .background(flickColor.copy(alpha = 0.95f), RoundedCornerShape(16.dp))
-                                .border(1.dp, textColor.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                .border(1.dp, textColor.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
                                 .padding(6.dp),
-                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = currentPopupText,

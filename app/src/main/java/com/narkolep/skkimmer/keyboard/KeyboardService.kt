@@ -291,8 +291,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             )
         }
 
-        // 背景色の透明度を切り替える
-        windowBackground.alpha = if (shouldBlur) 0 else 235
+        windowBackground.alpha = 0
 
         target.setBackgroundDrawable(windowBackground)
     }

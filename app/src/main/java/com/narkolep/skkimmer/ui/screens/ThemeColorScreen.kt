@@ -1,5 +1,6 @@
 package com.narkolep.skkimmer.ui.screens
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,10 +32,11 @@ import androidx.datastore.preferences.core.edit
 import com.narkolep.skkimmer.ALPHA_KEY
 import com.narkolep.skkimmer.BLUR_ENABLED_KEY
 import com.narkolep.skkimmer.BLUR_RADIUS_KEY
-import com.narkolep.skkimmer.DARK_MODE_KEY
 import com.narkolep.skkimmer.HUE_KEY
 import com.narkolep.skkimmer.SATURATION_KEY
-import com.narkolep.skkimmer.THEME_SELECT_KEY
+import com.narkolep.skkimmer.COLOR_SELECT_KEY
+import com.narkolep.skkimmer.THEME_KEY
+import com.narkolep.skkimmer.ThemeKey
 import com.narkolep.skkimmer.VALUE_KEY
 import com.narkolep.skkimmer.dataStore
 import com.narkolep.skkimmer.keyboard.KeyboardService
@@ -45,6 +47,7 @@ import com.narkolep.skkimmer.ui.components.Divider
 import com.narkolep.skkimmer.ui.components.InlineSliderItem
 import com.narkolep.skkimmer.ui.components.SectionHeader
 import com.narkolep.skkimmer.ui.components.SwitchSettingItem
+import com.narkolep.skkimmer.ui.components.ThemeSelectorItem
 import com.narkolep.skkimmer.ui.components.colorpicker.ColorPickerDialog
 import com.narkolep.skkimmer.ui.components.colorpicker.toHex
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,15 +64,15 @@ fun ThemeColorScreen() {
     // DataStoreから設定を読み取る
     val isCustomTheme by remember(context) {
         context.dataStore.data.map { preferences ->
-            preferences[THEME_SELECT_KEY] ?: false
+            preferences[COLOR_SELECT_KEY] ?: false
         }.distinctUntilChanged()
     }.collectAsState(initial = false)
 
-    val useDarkMode by remember(context) {
+    val currentTheme by remember(context) {
         context.dataStore.data.map { preferences ->
-            preferences[DARK_MODE_KEY] ?: false
+            preferences[THEME_KEY]?.let { enumValueOf<ThemeKey>(it) } ?: ThemeKey.FOLLOW_SYSTEM
         }.distinctUntilChanged()
-    }.collectAsState(initial = false)
+    }.collectAsState(initial = ThemeKey.FOLLOW_SYSTEM)
 
     val isBlurEnabled by remember(context) {
         context.dataStore.data.map { preferences ->
@@ -114,7 +117,7 @@ fun ThemeColorScreen() {
                         preferences[SATURATION_KEY] = selectedHsv.saturation
                         preferences[VALUE_KEY] = selectedHsv.value
                         preferences[ALPHA_KEY] = selectedHsv.alpha
-                        preferences[THEME_SELECT_KEY] = true
+                        preferences[COLOR_SELECT_KEY] = true
                     }
                 }
                 showColorPickerDialog = false
@@ -133,42 +136,38 @@ fun ThemeColorScreen() {
             item {
                 ColorPreviewCard(
                     colors = colors,
-                    isBlurEnabled = isBlurEnabled
                 )
             }
 
-            item { SectionHeader("テーマ設定") }
+            item { SectionHeader("テーマ") }
             item {
-                SwitchSettingItem(
-                    title = "カスタムテーマを使用する",
-                    subtitle = "キーボードの色を変更できます",
-                    checked = isCustomTheme,
-                    onCheckedChange = { enabled ->
+                ThemeSelectorItem(
+                    selected = currentTheme,
+                    onThemeSelected = { newTheme ->
                         scope.launch {
                             context.dataStore.edit { preferences ->
-                                preferences[THEME_SELECT_KEY] = enabled
+                                preferences[THEME_KEY] = newTheme.name
                             }
                         }
                     }
                 )
             }
 
-            if (isCustomTheme) {
-                item {
-                    SwitchSettingItem(
-                        title = "ダークモードを使用する",
-                        subtitle = if (useDarkMode) "ON" else "OFF",
-                        checked = useDarkMode,
-                        onCheckedChange = { enabled ->
-                            scope.launch {
-                                context.dataStore.edit { preferences ->
-                                    preferences[DARK_MODE_KEY] = enabled
-                                }
+            item {
+                SwitchSettingItem(
+                    title = "色を変更する",
+                    subtitle = "キーボードの色を変更できます",
+                    checked = isCustomTheme,
+                    onCheckedChange = { enabled ->
+                        scope.launch {
+                            context.dataStore.edit { preferences ->
+                                preferences[COLOR_SELECT_KEY] = enabled
                             }
                         }
-                    )
-                }
-
+                    }
+                )
+            }
+            if (isCustomTheme) {
                 item {
                     ColorPickerLauncherItem(
                         currentColor = currentHsv.copy(alpha = 1f).toColor(),
@@ -177,11 +176,28 @@ fun ThemeColorScreen() {
                 }
             }
 
-            item { SectionHeader("その他") }
+            item { SectionHeader("背景の透過") }
+            item {
+                InlineSliderItem(
+                    title = "背景の不透明度 (alpha * 100)",
+                    valueText = "${(localAlpha * 100).roundToInt()}%",
+                    value = localAlpha,
+                    onValueChange = { localAlpha = it },
+                    onValueChangeFinished = {
+                        scope.launch {
+                            context.dataStore.edit { preferences ->
+                                preferences[ALPHA_KEY] = localAlpha
+                            }
+                        }
+                    },
+                    valueRange = 0f..1f
+                )
+            }
+
             item {
                 SwitchSettingItem(
-                    title = "背景の透過・ぼかし",
-                    subtitle = "キーボードの背景を透過・ぼかすことができます",
+                    title = "ぼかし",
+                    subtitle = "ぼかしを有効化する" + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "" else "\n（非対応の可能性があります）",
                     checked = isBlurEnabled,
                     onCheckedChange = { enabled ->
                         scope.launch {
@@ -192,25 +208,7 @@ fun ThemeColorScreen() {
                     }
                 )
             }
-
             if (isBlurEnabled) {
-                item {
-                    InlineSliderItem(
-                        title = "背景の不透明度",
-                        valueText = "${(localAlpha * 100).roundToInt()}%",
-                        value = localAlpha,
-                        onValueChange = { localAlpha = it },
-                        onValueChangeFinished = {
-                            scope.launch {
-                                context.dataStore.edit { preferences ->
-                                    preferences[ALPHA_KEY] = localAlpha
-                                }
-                            }
-                        },
-                        valueRange = 0f..1f
-                    )
-                }
-
                 item {
                     InlineSliderItem(
                         title = "ぼかしの強さ (Blur Radius)",

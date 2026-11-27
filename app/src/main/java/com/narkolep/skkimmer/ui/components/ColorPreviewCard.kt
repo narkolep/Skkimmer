@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.narkolep.skkimmer.keyboard.ui.theme.KeyboardColors
@@ -34,7 +35,6 @@ import com.narkolep.skkimmer.keyboard.ui.theme.KeyboardColors
 @Composable
 fun ColorPreviewCard(
     colors: KeyboardColors,
-    isBlurEnabled: Boolean,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -63,19 +63,6 @@ fun ColorPreviewCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                if (isBlurEnabled) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Text(
-                            text = "ぼかし有効",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
             }
 
             Box(
@@ -117,103 +104,31 @@ fun ColorPreviewCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // 一般キー
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(58.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                color = colors.keyBackground
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(4.dp)
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = "一般キー",
-                                            color = colors.keyText,
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                        Text(
-                                            text = "A",
-                                            color = colors.keyText,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                            }
+                            KeyPreview(
+                                Modifier.weight(1f),
+                                backgroundColor = colors.keyBackground,
+                                textColor = colors.keyText,
+                                labelText = "一般キー",
+                                keyText = "A"
+                            )
 
                             // ポップアップ
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(58.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                color = colors.flickKeyBackground
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(4.dp)
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = "ポップアップ",
-                                            color = colors.keyText,
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                        Text(
-                                            text = "あ",
-                                            color = colors.keyText,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                            }
+                            KeyPreview(
+                                Modifier.weight(1f),
+                                backgroundColor = colors.flickKeyBackground,
+                                textColor = colors.keyText,
+                                labelText = "ポップアップ",
+                                keyText = "@"
+                            )
 
                             // アクションキー
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(58.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                color = colors.specialKeyBackground
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(4.dp)
-                                ) {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = "アクション",
-                                            color = colors.specialKeyText,
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                        Text(
-                                            text = "Enter",
-                                            color = colors.specialKeyText,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                            }
+                            KeyPreview(
+                                Modifier.weight(1f),
+                                backgroundColor = colors.specialKeyBackground,
+                                textColor = colors.specialKeyText,
+                                labelText = "アクション",
+                                keyText = "Enter"
+                            )
                         }
                     }
                 }
@@ -243,6 +158,48 @@ private fun CheckerboardPattern(modifier: Modifier = Modifier) {
                         width = minOf(cellSize, size.width - topLeft.x),
                         height = minOf(cellSize, size.height - topLeft.y)
                     )
+                )
+            }
+        }
+    }
+}
+
+/**
+ * プレビューに配置するキー
+ */
+@Composable
+private fun KeyPreview(
+    modifier: Modifier,
+    backgroundColor: Color,
+    textColor: Color,
+    labelText: String,
+    keyText: String,
+) {
+    Surface(
+        modifier = modifier.height(58.dp),
+        shape = RoundedCornerShape(8.dp),
+        color = backgroundColor
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = labelText,
+                    color = textColor,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+                Text(
+                    text = keyText,
+                    color = textColor,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         }

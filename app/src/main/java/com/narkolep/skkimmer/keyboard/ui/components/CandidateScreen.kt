@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -31,16 +30,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.R
 import com.narkolep.skkimmer.data.Candidate
+import com.narkolep.skkimmer.keyboard.ui.theme.LocalKeyboardColors
 
 @Composable
 fun CandidateScreen(
-    backgroundColor: Color,
-    textColor: Color,
     candidates: List<Candidate>,
     keyHeight: Float,
     onCandidateClick: (Int) -> Unit,
     onToggleClick: () -> Unit,
 ) {
+    val colors = LocalKeyboardColors.current
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -65,7 +65,7 @@ fun CandidateScreen(
                         if (candidate.annotation != null) {
                             withStyle(
                                 style = SpanStyle(
-                                    color = textColor.copy(alpha = 0.4f),
+                                    color = colors.keyText.copy(alpha = 0.4f),
                                     fontSize = (keyHeight * 0.25f).sp,
                                 )
                             ) {
@@ -78,7 +78,7 @@ fun CandidateScreen(
                         text = annotatedText,
                         fontWeight = FontWeight.Normal,
                         fontSize = (keyHeight * 0.35f).sp,
-                        color = textColor,
+                        color = colors.keyText,
                         modifier = Modifier
                             .fillMaxHeight()
                             .clickable { onCandidateClick(index) }
@@ -103,7 +103,7 @@ fun CandidateScreen(
                 .align(Alignment.BottomEnd)
                 .padding(horizontal = 8.dp)
                 .background(
-                    color = backgroundColor,
+                    color = colors.background,
                     shape = CircleShape,
                 ),
             onClick = { onToggleClick() },
@@ -111,7 +111,7 @@ fun CandidateScreen(
             Icon(
                 painter = painterResource(id = R.drawable.lucide_ic_chevron_up),
                 contentDescription = "Toggle candidate screen",
-                tint = textColor,
+                tint = colors.keyText,
             )
         }
     }

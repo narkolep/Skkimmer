@@ -15,10 +15,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import com.narkolep.skkimmer.ALPHA_KEY
-import com.narkolep.skkimmer.DARK_MODE_KEY
 import com.narkolep.skkimmer.HUE_KEY
 import com.narkolep.skkimmer.SATURATION_KEY
-import com.narkolep.skkimmer.THEME_SELECT_KEY
+import com.narkolep.skkimmer.COLOR_SELECT_KEY
+import com.narkolep.skkimmer.THEME_KEY
+import com.narkolep.skkimmer.ThemeKey
 import com.narkolep.skkimmer.VALUE_KEY
 import com.narkolep.skkimmer.dataStore
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,6 +34,7 @@ val LocalKeyboardColors = staticCompositionLocalOf {
         flickKeyBackground = Color(0xFF4A4458),
         specialKeyBackground = Color(0xFFD0BCFF),
         specialKeyText = Color(0xFF381E72),
+        border = Color(0xFF302F36),
     )
 }
 
@@ -42,21 +44,21 @@ fun KeyboardTheme(
 ) {
     val context = LocalContext.current
 
-    /* カスタムテーマを使用するかどうか */
+    /* テーマ */
+    val currentTheme by remember(context) {
+        context.dataStore.data.map { preferences ->
+            preferences[THEME_KEY]?.let { enumValueOf<ThemeKey>(it) } ?: ThemeKey.FOLLOW_SYSTEM
+        }.distinctUntilChanged()
+    }.collectAsState(initial = ThemeKey.FOLLOW_SYSTEM)
+
+    /* 色のカスタマイズ */
     val isCustomTheme by remember(context) {
         context.dataStore.data.map { preferences ->
-            preferences[THEME_SELECT_KEY] ?: false
+            preferences[COLOR_SELECT_KEY] ?: false
         }.distinctUntilChanged()
     }.collectAsState(initial = false)
 
-    /* ダークモードを使用するか */
-    val useDarkMode by remember(context) {
-        context.dataStore.data.map { preferences ->
-            preferences[DARK_MODE_KEY] ?: false
-        }.distinctUntilChanged()
-    }.collectAsState(initial = false)
-
-    /* カスタム色 */
+    /* 選択されている色 */
     val currentHsv by remember(context) {
         context.dataStore.data.map { preferences ->
             HSVColor(
@@ -68,25 +70,39 @@ fun KeyboardTheme(
         }.distinctUntilChanged()
     }.collectAsState(initial = HSVColor.Default)
 
-    val isDarkTheme = if (!isCustomTheme) isSystemInDarkTheme() else useDarkMode
-
-    /* Material Color */
-    val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        if (isDarkTheme) darkColorScheme() else lightColorScheme()
-    }
-
     val baseColors = if (isCustomTheme) {
-        keyboardColors(currentHsv, isDarkTheme)
+        /* Custom Color */
+        keyboardColors(currentHsv, currentTheme)
     } else {
+        /* Material Color */
+        val isDarkTheme = when (currentTheme) {
+            ThemeKey.FOLLOW_SYSTEM -> isSystemInDarkTheme()
+            ThemeKey.LIGHT -> false
+            ThemeKey.DARK, ThemeKey.PURE_BLACK -> true
+        }
+
+        val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            if (isDarkTheme) darkColorScheme() else lightColorScheme()
+        }
+
+        val isPureBlack = currentTheme == ThemeKey.PURE_BLACK
+
         KeyboardColors(
-            background = colorScheme.surfaceDim,
-            keyBackground = colorScheme.surfaceBright,
+            background =
+                if (isPureBlack) Color.Black.copy(alpha = currentHsv.alpha)
+                else colorScheme.surfaceDim.copy(alpha = currentHsv.alpha),
+            keyBackground =
+                if (isPureBlack) Color.Transparent
+                else colorScheme.surfaceBright.copy(alpha = currentHsv.alpha),
             keyText = colorScheme.onBackground,
-            flickKeyBackground = colorScheme.onSecondary,
-            specialKeyBackground = colorScheme.primary,
-            specialKeyText = colorScheme.onPrimary
+            flickKeyBackground = colorScheme.onSecondary.copy(alpha = currentHsv.alpha),
+            specialKeyBackground = colorScheme.primary.copy(alpha = currentHsv.alpha),
+            specialKeyText = colorScheme.onPrimary,
+            border =
+                if (isPureBlack) colorScheme.outline.copy(alpha = currentHsv.alpha)
+                else colorScheme.surfaceBright.copy(alpha = currentHsv.alpha),
         )
     }
 

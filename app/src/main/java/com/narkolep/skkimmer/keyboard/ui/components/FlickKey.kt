@@ -1,6 +1,7 @@
 package com.narkolep.skkimmer.keyboard.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,6 +42,7 @@ fun FlickKey(
     displayText: Position = Position(),
     keyColor: Color,
     textColor: Color,
+    borderColor: Color,
     iconResId: Int? = null,
     isNumberKeyboard: Boolean = false,
     onInput: (String) -> Unit,
@@ -59,6 +61,7 @@ fun FlickKey(
                 color = keyColor,
                 shape = RoundedCornerShape(10.dp)
             )
+            .border(1.dp, borderColor, RoundedCornerShape(10.dp))
             .pointerInput(config, displayText) {
                 awaitEachGesture {
                     val downEvent = awaitFirstDown(requireUnconsumed = false)

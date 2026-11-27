@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -50,8 +51,8 @@ import com.narkolep.skkimmer.ui.theme.AppTheme
 /* DataStoreの作成とキーの定義 */
 val Context.dataStore by preferencesDataStore(name = "settings")
 
-val THEME_SELECT_KEY = booleanPreferencesKey("theme_select")
-val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
+val COLOR_SELECT_KEY = booleanPreferencesKey("theme_select")
+val THEME_KEY = stringPreferencesKey("theme_mode")
 val BLUR_ENABLED_KEY = booleanPreferencesKey("blur_enabled")
 val BLUR_RADIUS_KEY = intPreferencesKey("blur_radius")
 val HUE_KEY = floatPreferencesKey("theme_color_hue")
@@ -81,6 +82,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+enum class ThemeKey {
+    FOLLOW_SYSTEM,
+    LIGHT,
+    DARK,
+    PURE_BLACK,
+}
+
 /**
  * アプリ本体の定義
  * */
@@ -90,19 +98,17 @@ fun App(dao: HistoryDao) {
     val context = LocalContext.current
 
     // ダークモードにするか判定
-    val isCustomTheme by remember(context) {
+    val currentTheme by remember(context) {
         context.dataStore.data.map { preferences ->
-            preferences[THEME_SELECT_KEY] ?: false
+            preferences[THEME_KEY]?.let { enumValueOf<ThemeKey>(it) } ?: ThemeKey.FOLLOW_SYSTEM
         }.distinctUntilChanged()
-    }.collectAsState(initial = false)
+    }.collectAsState(initial = ThemeKey.FOLLOW_SYSTEM)
 
-    val useDarkMode by remember(context) {
-        context.dataStore.data.map { preferences ->
-            preferences[DARK_MODE_KEY] ?: false
-        }.distinctUntilChanged()
-    }.collectAsState(initial = false)
-
-    val useDarkTheme = if (!isCustomTheme) isSystemInDarkTheme() else useDarkMode
+    val useDarkTheme = when (currentTheme) {
+        ThemeKey.FOLLOW_SYSTEM -> isSystemInDarkTheme()
+        ThemeKey.LIGHT -> false
+        ThemeKey.DARK, ThemeKey.PURE_BLACK -> true
+    }
 
     // Factoryを1箇所で定義
     val factory = remember(dao) {
