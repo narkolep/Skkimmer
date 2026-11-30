@@ -71,7 +71,7 @@ fun ColorPreviewCard(
                     .height(110.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .border(
-                        1.dp,
+                        0.5.dp,
                         MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                         RoundedCornerShape(12.dp)
                     )

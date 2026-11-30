@@ -127,7 +127,7 @@ fun KeyboardLayout(
         }
 
         /* キーボード */
-        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 3.dp)) {
             /* 候補/数字バー */
             Box(
                 modifier = Modifier

@@ -101,8 +101,8 @@ fun KeyboardTheme(
             specialKeyBackground = colorScheme.primary.copy(alpha = currentHsv.alpha),
             specialKeyText = colorScheme.onPrimary,
             border =
-                if (isPureBlack) colorScheme.outline.copy(alpha = currentHsv.alpha)
-                else colorScheme.surfaceBright.copy(alpha = currentHsv.alpha),
+                if (isPureBlack) colorScheme.outlineVariant.copy(alpha = currentHsv.alpha)
+                else Color.Transparent,
         )
     }
 

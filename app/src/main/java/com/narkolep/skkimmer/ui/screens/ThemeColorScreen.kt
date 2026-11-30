@@ -248,7 +248,7 @@ private fun ColorPickerLauncherItem(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(currentColor)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .border(0.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
             )
         },
         modifier = modifier.clickable { onClick() }

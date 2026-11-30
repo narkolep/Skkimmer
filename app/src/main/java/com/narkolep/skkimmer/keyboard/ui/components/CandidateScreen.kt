@@ -1,12 +1,12 @@
 package com.narkolep.skkimmer.keyboard.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,9 +42,7 @@ fun CandidateScreen(
     val colors = LocalKeyboardColors.current
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(vertical = 3.dp),
+        modifier = Modifier.fillMaxSize(),
     ) {
         Column(
             modifier = Modifier
@@ -52,7 +50,9 @@ fun CandidateScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp),
             ) {
                 // 候補を描画
                 candidates.forEachIndexed { index, candidate ->
@@ -80,12 +80,9 @@ fun CandidateScreen(
                         fontSize = (keyHeight * 0.35f).sp,
                         color = colors.keyText,
                         modifier = Modifier
-                            .fillMaxHeight()
+                            .height((keyHeight * 0.8f).dp)
                             .clickable { onCandidateClick(index) }
-                            .padding(
-                                horizontal = (keyHeight * 0.2).dp,
-                                vertical = (keyHeight * 0.1).dp,
-                            )
+                            .padding(horizontal = (keyHeight * 0.2).dp)
                             .wrapContentHeight(Alignment.CenterVertically),
                     )
                 }
@@ -103,9 +100,10 @@ fun CandidateScreen(
                 .align(Alignment.BottomEnd)
                 .padding(horizontal = 8.dp)
                 .background(
-                    color = colors.background,
+                    color = colors.keyBackground,
                     shape = CircleShape,
-                ),
+                )
+                .border(0.5.dp, colors.border, CircleShape),
             onClick = { onToggleClick() },
         ) {
             Icon(

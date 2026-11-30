@@ -42,7 +42,6 @@ fun CandidateBar(
     onToggleClick: () -> Unit,
 ) {
     val colors = LocalKeyboardColors.current
-    // スクロール状態を管理するStateを作成
     val listState = rememberLazyListState()
 
     LaunchedEffect(selectedIndex, candidates.size) {
@@ -52,15 +51,16 @@ fun CandidateBar(
     }
 
     Row(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LazyRow(
             state = listState,
             modifier = Modifier
                 .weight(9f)
-                .fillMaxSize()
-                .padding(vertical = 3.dp),
+                .fillMaxSize(),
         ) {
             // 候補を描画
             itemsIndexed(candidates) { index, candidate ->
@@ -98,7 +98,7 @@ fun CandidateBar(
                             shape = RoundedCornerShape(8.dp)
                         )
                         .border(
-                            width = 1.dp,
+                            width = 0.5.dp,
                             color = if (isSelected) colors.border else Color.Transparent,
                             shape = RoundedCornerShape(8.dp)
                         )

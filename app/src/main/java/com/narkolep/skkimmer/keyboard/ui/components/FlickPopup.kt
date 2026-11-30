@@ -34,8 +34,8 @@ fun FlickPopup(
     Box(
         modifier = Modifier
             .shadow(6.dp, RoundedCornerShape(16.dp))
-            .background(colors.keyBackground.copy(alpha = 0.95f), RoundedCornerShape(16.dp))
-            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+            .background(colors.keyBackground.copy(alpha = 1.0f), RoundedCornerShape(16.dp))
+            .border(0.5.dp, colors.border, RoundedCornerShape(16.dp))
             .padding(6.dp)
     ) {
         Column(

@@ -165,7 +165,7 @@ fun SkkKey(
                         color = if (isPressed) keyColor.copy(alpha = 0.6f) else keyColor,
                         shape = RoundedCornerShape(cornerShape)
                     )
-                    .border(1.dp, borderColor, RoundedCornerShape(cornerShape))
+                    .border(0.5.dp, borderColor, RoundedCornerShape(cornerShape))
             ) {
                 if (iconResId != null) {
                     Icon(
@@ -210,9 +210,9 @@ fun SkkKey(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .size(width = 50.dp, height = keyboardHeight.dp)
-                                .shadow(4.dp, RoundedCornerShape(10.dp))
-                                .background(flickColor.copy(alpha = 0.95f), RoundedCornerShape(16.dp))
-                                .border(1.dp, textColor.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                                .shadow(4.dp, RoundedCornerShape(16.dp))
+                                .background(flickColor.copy(alpha = 1.0f), RoundedCornerShape(16.dp))
+                                .border(0.5.dp, borderColor, RoundedCornerShape(16.dp))
                                 .padding(6.dp),
                         ) {
                             Text(

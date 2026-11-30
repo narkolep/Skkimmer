@@ -52,7 +52,7 @@ fun keyboardColors(selectedColor: HSVColor, currentTheme: ThemeKey): KeyboardCol
                 flickKeyBackground = flickKeyBackgroundHSV.toColor(),
                 specialKeyBackground = specialKeyBackgroundHSV.toColor(),
                 specialKeyText = specialKeyTextHSV.toColor(),
-                border = keyBackgroundHSV.toColor(),
+                border = Color.Transparent,
             )
         }
         ThemeKey.PURE_BLACK -> {
@@ -131,7 +131,7 @@ fun keyboardColors(selectedColor: HSVColor, currentTheme: ThemeKey): KeyboardCol
                 flickKeyBackground = flickKeyBackgroundHSV.toColor(),
                 specialKeyBackground = specialKeyBackgroundHSV.toColor(),
                 specialKeyText = specialKeyTextHSV.toColor(),
-                border = keyBackgroundHSV.toColor(),
+                border = Color.Transparent,
             )
         }
     }

@@ -58,10 +58,10 @@ fun FlickKey(
             .padding(3.dp)
             .fillMaxHeight()
             .background(
-                color = keyColor,
+                color =  if (isDragging) keyColor.copy(alpha = 0.6f) else keyColor,
                 shape = RoundedCornerShape(10.dp)
             )
-            .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+            .border(0.5.dp, borderColor, RoundedCornerShape(10.dp))
             .pointerInput(config, displayText) {
                 awaitEachGesture {
                     val downEvent = awaitFirstDown(requireUnconsumed = false)
