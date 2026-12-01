@@ -11,6 +11,7 @@ public class EvalContext(
     public val clock: Clock = Clock.systemDefaultZone(),
     public val userFullName: String = "",
     public val userMailAddress: String = "",
+    public val timeNames: TimeNames = TimeNames.JAPANESE,
 )
 
 /** lambda の引数だけを持つ不変の環境 */

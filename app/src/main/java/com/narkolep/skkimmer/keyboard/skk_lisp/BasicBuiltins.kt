@@ -1,5 +1,9 @@
 package com.narkolep.skkimmer.keyboard.skk_lisp
 
+import java.time.DateTimeException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 /**
@@ -89,7 +93,71 @@ internal fun registerBasic(def: Registrar) {
             CTS_DOW[t.dayOfWeek.value - 1], CTS_MON[t.monthValue - 1],
             t.dayOfMonth, t.hour, t.minute, t.second, t.year))
     }
+
+    def("current-time") { a, ctx ->
+        a.checkSize(0..0)
+        val now = ctx.clock.instant()
+        val sec = now.epochSecond
+        LList(listOf(
+            // HIGH
+            LInt(sec shr 16),
+            // LOW
+            LInt(sec and 0xFFFF),
+            // USEC
+            LInt((now.nano / 1000).toLong()),
+            // PSEC
+            LInt((now.nano % 1000) * 1000L),
+        ))
+    }
+
+    def("format-time-string") { a, ctx ->
+        a.checkSize(1..3)
+        val fmt = a[0].str()
+        val instant = timeValue(a.arg(1), ctx)
+        val zone = zoneOf(a.arg(2), ctx)
+        LStr(TimeFormat.format(fmt, instant.atZone(zone), ctx.timeNames))
+    }
 }
 
 private const val MAX_STRING_LEN = 10_000L
 private val NUM_PREFIX = Regex("^[ \\t]*[+-]?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)")
+
+
+/** 第2引数(TIME): nil=現在 / 整数=秒 / 小数=秒 / (HIGH LOW USEC PSEC) */
+private fun timeValue(v: LispValue, ctx: EvalContext): Instant = when (v) {
+    is LNil -> ctx.clock.instant()
+    is LInt -> Instant.ofEpochSecond(v.v)
+    is LFloat -> {
+        if (v.v.isNaN() || v.v.isInfinite()) bad("時刻が不正です")
+        val sec = Math.floor(v.v)
+        Instant.ofEpochSecond(sec.toLong(), ((v.v - sec) * 1e9).toLong())
+    }
+    is LList -> {
+        val n = v.items.map { (it as? LInt)?.v ?: bad("時刻リストの要素は整数です") }
+        if (n.size !in 2..4) bad("時刻リストの形式が不正です")
+        Instant.ofEpochSecond(
+            n[0] * 65536 + n[1],
+            n.getOrElse(2) { 0L } * 1000 + n.getOrElse(3) { 0L } / 1000,
+        )
+    }
+    else -> bad("時刻として解釈できません")
+}
+
+/** 第3引数(ZONE): nil=ローカル / t=UTC / 整数=UTCからの秒 / 文字列=ゾーン名 */
+private fun zoneOf(v: LispValue, ctx: EvalContext): ZoneId = when (v) {
+    is LNil -> ctx.clock.zone
+    is LSym -> when (v.name) {
+        "t" -> ZoneOffset.UTC
+        "wall" -> ctx.clock.zone
+        else -> bad("未対応のゾーン指定: ${v.name}")
+    }
+    is LInt -> {
+        if (v.v !in -64800L..64800L) bad("ゾーンのオフセットが範囲外です")
+        ZoneOffset.ofTotalSeconds(v.v.toInt())
+    }
+    is LStr -> when (v.v) {
+        "UTC", "UTC0", "GMT" -> ZoneOffset.UTC
+        else -> try { ZoneId.of(v.v) } catch (e: DateTimeException) { bad("未対応のゾーン: ${v.v}") }
+    }
+    else -> bad("ゾーンとして解釈できません")
+}
