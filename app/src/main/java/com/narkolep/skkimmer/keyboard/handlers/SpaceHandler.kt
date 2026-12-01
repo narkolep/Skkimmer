@@ -80,14 +80,14 @@ internal fun ActionProcessor.handleSpace() {
     }
 }
 
+/**
+ * 登録モードに入る
+ */
 private fun ActionProcessor.initRegistration() {
-    /* 既に登録モードになっているとき(再帰的な辞書登録はしない) */
-    if (stateFlow.value.isRegistering) return
-
-    /* 登録モードではないとき、登録モードに入る */
     val key = formatString(
         text = stateFlow.value.currentSkkState.midashiText + stateFlow.value.currentSkkState.okuriganaKey
     )
+
     stateFlow.update {
         it.initRegistration(key.lookupKey)
     }

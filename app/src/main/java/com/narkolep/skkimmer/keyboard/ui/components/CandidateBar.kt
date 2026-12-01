@@ -3,6 +3,7 @@ package com.narkolep.skkimmer.keyboard.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,9 +22,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -51,22 +51,24 @@ fun CandidateBar(
     }
 
     Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(3.dp),
+        modifier = Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LazyRow(
             state = listState,
             modifier = Modifier
                 .weight(9f)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .padding(
+                    start = 3.dp,
+                    top = 3.dp,
+                    bottom = 3.dp
+                ),
         ) {
             // 候補を描画
             itemsIndexed(candidates) { index, candidate ->
                 val isSelected = index == selectedIndex
-                val textColor =
-                    if (isSelected) colors.keyText else colors.keyText.copy(alpha = 0.6f)
+                val textColor = if (isSelected) colors.keyText else colors.keyText.copy(alpha = 0.6f)
 
                 val annotatedText = buildAnnotatedString {
 
@@ -93,10 +95,8 @@ fun CandidateBar(
                     color = textColor,
                     modifier = Modifier
                         .fillMaxHeight()
-                        .background(
-                            color = if (isSelected) colors.keyBackground else Color.Transparent,
-                            shape = RoundedCornerShape(8.dp)
-                        )
+                        .clip(shape = RoundedCornerShape(8.dp))
+                        .background(color = if (isSelected) colors.keyBackground else Color.Transparent)
                         .border(
                             width = 0.5.dp,
                             color = if (isSelected) colors.border else Color.Transparent,
@@ -109,14 +109,20 @@ fun CandidateBar(
             }
         }
 
-        VerticalDivider(
-            modifier = Modifier.padding(vertical = (keyHeight * 0.2).dp),
-            color = colors.keyText.copy(alpha = 0.4f),
-        )
-
-        IconButton(
-            onClick = { onToggleClick() },
-            modifier = Modifier.weight(1f),
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .padding(all = 3.dp)
+                .clip(shape = RoundedCornerShape(10.dp))
+                .background(color = colors.keyBackground)
+                .border(
+                    width = 0.5.dp,
+                    color = colors.border,
+                    shape = RoundedCornerShape(10.dp)
+                )
+                .clickable { onToggleClick() }
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.lucide_ic_chevron_down),

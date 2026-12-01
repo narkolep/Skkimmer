@@ -117,6 +117,8 @@ internal fun ActionProcessor.handleBackspace() {
             if (state.currentSkkState.okuriganaText.isNotEmpty()) {
                 stateFlow.update {
                     it.copy(
+                        candidates = emptyList(),
+                        selectedIndex = -1,
                         currentSkkState = it.currentSkkState.copy(
                             okuriganaText = it.currentSkkState.okuriganaText.dropLast(1)
                         )

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -49,6 +51,12 @@ fun CandidateScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
         ) {
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+            )
+
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -80,9 +88,12 @@ fun CandidateScreen(
                         fontSize = (keyHeight * 0.35f).sp,
                         color = colors.keyText,
                         modifier = Modifier
-                            .height((keyHeight * 0.8f).dp)
+                            .clip(shape = RoundedCornerShape(8.dp))
                             .clickable { onCandidateClick(index) }
-                            .padding(horizontal = (keyHeight * 0.2).dp)
+                            .padding(
+                                vertical = (keyHeight * 0.15).dp,
+                                horizontal = (keyHeight * 0.2).dp
+                            )
                             .wrapContentHeight(Alignment.CenterVertically),
                     )
                 }
@@ -91,7 +102,7 @@ fun CandidateScreen(
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height((keyHeight * 0.6).dp)
+                    .height((keyHeight * 0.8).dp)
             )
         }
 
@@ -99,11 +110,13 @@ fun CandidateScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(horizontal = 8.dp)
-                .background(
-                    color = colors.keyBackground,
-                    shape = CircleShape,
-                )
-                .border(0.5.dp, colors.border, CircleShape),
+                .clip(shape = CircleShape)
+                .background(color = colors.keyBackground)
+                .border(
+                    width = 0.5.dp,
+                    color = colors.border,
+                    shape = CircleShape
+                ),
             onClick = { onToggleClick() },
         ) {
             Icon(

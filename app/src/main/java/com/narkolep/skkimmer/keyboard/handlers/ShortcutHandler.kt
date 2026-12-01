@@ -27,7 +27,8 @@ internal fun KeyProcessor.handleCtrl(
     when (firstChar) {
         'j' -> {
             /* Japanese input */
-            stateFlow.update { it.changeMode(SkkMode.NORMAL).copy(
+            outputManager.commit()
+            stateFlow.update { it.copy(
                 inputMode = InputMode.HIRAGANA,
                 shiftState = ShiftState.LOWERCASE
             ) }
@@ -133,7 +134,7 @@ internal fun KeyProcessor.handleKey(
             val afterConvert: String
 
             if (state.isCtrlPressed) {
-                if (state.currentSkkState.skkMode == SkkMode.NORMAL) {
+                if (state.currentSkkState.skkMode != SkkMode.MIDASHI) {
                     if (state.inputMode == InputMode.HALF_KATAKANA) {
                         stateFlow.update { it.copy(inputMode = InputMode.HIRAGANA) }
                     } else {
@@ -151,7 +152,7 @@ internal fun KeyProcessor.handleKey(
                     }
                 }
             } else {
-                if (state.currentSkkState.skkMode == SkkMode.NORMAL) {
+                if (state.currentSkkState.skkMode != SkkMode.MIDASHI) {
                     if (state.inputMode == InputMode.KATAKANA) {
                         stateFlow.update { it.copy(inputMode = InputMode.HIRAGANA) }
                     } else {

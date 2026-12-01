@@ -94,7 +94,7 @@ fun KeyboardTheme(
                 if (isPureBlack) Color.Black.copy(alpha = currentHsv.alpha)
                 else colorScheme.surfaceDim.copy(alpha = currentHsv.alpha),
             keyBackground =
-                if (isPureBlack) Color.Transparent
+                if (isPureBlack) Color.Black.copy(alpha = currentHsv.alpha)
                 else colorScheme.surfaceBright.copy(alpha = currentHsv.alpha),
             keyText = colorScheme.onBackground,
             flickKeyBackground = colorScheme.onSecondary.copy(alpha = currentHsv.alpha),

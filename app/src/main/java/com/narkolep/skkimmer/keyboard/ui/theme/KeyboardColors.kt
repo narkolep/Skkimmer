@@ -56,14 +56,11 @@ fun keyboardColors(selectedColor: HSVColor, currentTheme: ThemeKey): KeyboardCol
             )
         }
         ThemeKey.PURE_BLACK -> {
-            val backgroundHSV: HSVColor = selectedColor.copy(
+            val pureBlackHSV: HSVColor = selectedColor.copy(
                 saturation = 0f,
                 value = 0f,
             )
-            val keyBackgroundHSV: HSVColor = selectedColor.copy(
-                saturation = 0f,
-                value = 0f,
-            )
+
             val keyTextHSV: HSVColor = selectedColor.copy(
                 saturation = (selectedColor.saturation * 0.1f).coerceIn(0f, 1f),
                 value = 0.95f,
@@ -85,8 +82,8 @@ fun keyboardColors(selectedColor: HSVColor, currentTheme: ThemeKey): KeyboardCol
             )
 
             KeyboardColors(
-                background = backgroundHSV.toColor(),
-                keyBackground = keyBackgroundHSV.toColor(),
+                background = pureBlackHSV.toColor(),
+                keyBackground = pureBlackHSV.toColor(),
                 keyText = keyTextHSV.toColor(),
                 flickKeyBackground = flickKeyBackgroundHSV.toColor(),
                 specialKeyBackground = specialKeyBackgroundHSV.toColor(),

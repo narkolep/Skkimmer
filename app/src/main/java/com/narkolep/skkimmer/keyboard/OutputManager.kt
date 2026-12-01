@@ -163,18 +163,17 @@ class OutputManager(
                 registrationText + skkState.midashiText + state.composingText
             }
             SkkMode.OKURIGANA -> {
-                val word = state.selectedCandidate?.text ?: skkState.midashiText
+                val candidate = state.selectedCandidate?.text ?: skkState.midashiText
 
-                registrationText + word + OKURI_MARK + skkState.okuriganaText + state.composingText
+                registrationText + candidate + OKURI_MARK + skkState.okuriganaText + state.composingText
             }
             SkkMode.HENKAN -> {
-                val isFromOkurigana = state.savedSkkState.lastOrNull()?.skkMode == SkkMode.OKURIGANA
-                val displayOkuri =
-                    if (isFromOkurigana) OKURI_MARK + skkState.okuriganaText
-                    else ""
-                val word = state.selectedCandidate?.text ?: skkState.midashiText
+                val candidate = state.selectedCandidate?.text ?: skkState.midashiText
+                val savedSkkMode = state.savedSkkState.lastOrNull()?.skkMode
+                val okurigana = if (savedSkkMode == SkkMode.OKURIGANA) OKURI_MARK + skkState.okuriganaText else ""
+                val composingText = if (state.composingText == HALF_SPACE) "" else state.composingText
 
-                registrationText + word + displayOkuri + state.composingText
+                registrationText + candidate + okurigana + composingText
             }
             SkkMode.ABBREV -> {
                 registrationText + skkState.midashiText.ifEmpty { state.composingText }
@@ -245,20 +244,19 @@ class OutputManager(
      */
     private fun buildCommitText(state: KeyboardState): String {
         val skkState = state.currentSkkState
+        val composing = if (state.composingText == HALF_SPACE) "" else state.composingText
 
         return when (skkState.skkMode) {
             SkkMode.NORMAL -> {
                 state.composingText
             }
             SkkMode.MIDASHI -> {
-                val composing = if (state.composingText == HALF_SPACE) "" else state.composingText
-
                 skkState.midashiText + composing
             }
             SkkMode.HENKAN, SkkMode.OKURIGANA -> {
-                val word = state.selectedCandidate?.text ?: skkState.midashiText
+                val candidate = state.selectedCandidate?.text ?: skkState.midashiText
 
-                word + skkState.okuriganaText + state.composingText
+                candidate + skkState.okuriganaText + composing
             }
             SkkMode.ABBREV -> {
                 skkState.midashiText

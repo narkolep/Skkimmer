@@ -39,7 +39,7 @@ fun romajiConverter(
                 matchedKana,
                 inputMode
             )
-            /* xtu のとき */
+            /* xtu とか xtsu のとき */
             if (kana == "っ" || kana == "ッ") {
                 return ConvertResult(
                     composingNext = "",
@@ -89,9 +89,25 @@ fun romajiConverter(
                 inputMode
             )
 
+            if (key.isAlphabet()) {
+                return ConvertResult(
+                    composingNext = key,
+                    output = kana,
+                    okuriganaKey = "n",
+                    isIgnore = IsIgnore.IMPLICIT,
+                )
+            }
+
+            /* keyがアルファベットでないとき */
+            val matched = KanaMap.romajiToKana[key]?.let {
+                getOutputString(
+                    definition = it,
+                    inputMode = inputMode
+                )
+            }
             return ConvertResult(
-                composingNext = key,
-                output = kana,
+                composingNext = "",
+                output = kana + (matched ?: key),
                 okuriganaKey = "n",
                 isIgnore = IsIgnore.IMPLICIT,
             )
